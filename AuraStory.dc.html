@@ -75,7 +75,7 @@
     .au .orbs { grid-template-columns: 1fr; }
     .au .spec, .au .aa { font-size: 22px; }
   }
-  @media (max-width: 760px) { .au .flows { gap: 8px; } .au .cap { flex-direction: column; gap: 2px; } .au .cap span:last-child { text-align: left; } }
+  @media (max-width: 760px) { .au .uf-sec { display: none; } .au .flows { gap: 8px; } .au .cap { flex-direction: column; gap: 2px; } .au .cap span:last-child { text-align: left; } }
   @media (prefers-reduced-motion: reduce) {
     .au .mi, .au .up, .au .ph, .au .ph img, .au .orb::before { transition-duration: .01s !important; transition-delay: 0s !important; animation: none !important; }
   }
@@ -85,7 +85,7 @@
 <div class="au" ref="{{ rootRef }}">
 
   <!-- USER FLOW, rebuilt live -->
-  <section class="sec" style="margin-top: clamp(96px, 10vw, 180px);">
+  <section class="sec uf-sec" style="margin-top: clamp(96px, 10vw, 180px);">
     <div data-r="" style="padding: 0 16px 0 calc(7% - 0px); margin-bottom: clamp(32px, 3.6vw, 64px);">
       <h3 class="ttl"><span class="m"><span class="mi">The user flow</span></span></h3>
     </div>
@@ -175,16 +175,20 @@ class Component extends DCLogic {
       window.addEventListener('message', this._msg);
     }
     (this._frames = this._frames || []).push(el);
+    // the player may miss a single message while it is still booting, so say it a few times
+    const nudge = (f) => [0, 500, 1200, 2500].forEach((t) => setTimeout(() => { if (f._want) send(f, 'play'); }, t));
+    el._nudge = nudge;
+    el.addEventListener('load', () => nudge(el));
     if (!this._vio) {
       this._vio = new IntersectionObserver((es) => es.forEach((en) => {
         const f = en.target; f._want = en.isIntersecting;
-        send(f, en.isIntersecting ? 'play' : 'pause');
-      }), { threshold: 0.35 });
+        if (en.isIntersecting) f._nudge(f); else send(f, 'pause');
+      }), { threshold: 0.12 }); // the frame crops the iframe to about a third of its own box
     }
     this._vio.observe(el);
   }
   renderVals() {
-    const v = (id) => 'https://player.vimeo.com/video/' + id + '?autoplay=0&loop=1&muted=1&title=0&byline=0&portrait=0&controls=0&dnt=1&autopause=0';
+    const v = (id) => 'https://player.vimeo.com/video/' + id + '?autoplay=0&loop=1&muted=1&title=0&byline=0&portrait=0&controls=0&dnt=1&autopause=0&api=1&playsinline=1';
     // layout in a 1000 × 920 box: columns at x 260 / 500 / 740, rows every 190
     const X = [260, 500, 740], Y = [75, 265, 455, 645, 835], hw = 84, hh = 59;
     const box = (t, c, r, dl, calm, k) => ({ t, k: k || '', x: (X[c] / 10) + '%', y: (Y[r] / 9.2) + '%', dl: dl.toFixed(2) + 's', cls: (calm ? 'calm' : '') + (k ? ' first' : '') });
