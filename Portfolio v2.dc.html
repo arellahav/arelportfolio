@@ -348,7 +348,7 @@ class Component extends DCLogic {
   componentDidMount() {
     this._reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this._cur = 0; this._target = 0; this._vel = 0;
-    this._pars = []; this._videos = [];
+    this._pars = this._pars || []; this._videos = this._videos || [];
     this._onResize = () => this.setState({ w: window.innerWidth, h: window.innerHeight });
     this._onResize();
     window.addEventListener('resize', this._onResize);
@@ -634,7 +634,7 @@ class Component extends DCLogic {
     for (let k = 0; k < 3; k++) {
       projects.forEach((p, i) => {
         const j = k * n + i;
-        if (!this._parFns[j]) this._parFns[j] = (el) => { this._pars[j] = el; };
+        if (!this._parFns[j]) this._parFns[j] = (el) => { (this._pars || (this._pars = []))[j] = el; };
         const pos = (j - n + n) % (n * 3); // copy 2 starts the visible window
         const visIdx = j - n;
         const inView = k === 1 && off[i] < w;
