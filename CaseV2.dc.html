@@ -342,7 +342,8 @@ class Component extends DCLogic {
       // lines/blocks that enter together still cascade, one after another
       es.filter((en) => en.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top).forEach((en, k) => {
         if (en.target.classList.contains('ln')) { const inner = en.target.firstChild; if (inner) inner.style.transitionDelay = (k * 0.08).toFixed(2) + 's'; }
-        en.target._rvIn = true; en.target.classList.add('in'); this._io.unobserve(en.target);
+        // Chrome counts an element's own clip-path as invisible, so a clipped reveal is watched through its parent
+        (en.target._rvFor ? en.target._rvFor.concat(en.target._rvSelf ? [en.target] : []) : [en.target]).forEach((n) => { n._rvIn = true; n.classList.add('in'); }); this._io.unobserve(en.target);
       });
     }, { threshold: 0.2, rootMargin: '0px 0px -12% 0px' });
     this._scrolled = false;
@@ -374,8 +375,8 @@ class Component extends DCLogic {
   }
   _observeAll() {
     if (!this._io || !this._scrolled) return;
-    document.querySelectorAll('.cs [data-rv]:not(.in)').forEach((n) => this._io.observe(n));
-    if (this._desc) this._desc.querySelectorAll('.ln:not(.in)').forEach((n) => this._io.observe(n));
+    document.querySelectorAll('.cs [data-rv]:not(.in)').forEach((n) => { const cp = getComputedStyle(n).clipPath; const t = cp && cp !== 'none' && n.parentElement ? n.parentElement : n; if (t !== n) { const l = t._rvFor || (t._rvFor = []); if (!l.includes(n)) l.push(n); } else t._rvSelf = true; this._io.observe(t); });
+    if (this._desc) this._desc.querySelectorAll('.ln:not(.in)').forEach((n) => { const cp = getComputedStyle(n).clipPath; const t = cp && cp !== 'none' && n.parentElement ? n.parentElement : n; if (t !== n) { const l = t._rvFor || (t._rvFor = []); if (!l.includes(n)) l.push(n); } else t._rvSelf = true; this._io.observe(t); });
   }
 
   // Split the description into its real rendered lines, each one rising out of a mask.

@@ -268,9 +268,9 @@ class Component extends DCLogic {
       document.body.appendChild(a); this._homeLink = a;
     }
     this._io = new IntersectionObserver((es) => es.forEach((en) => {
-      if (en.isIntersecting) { en.target._rvIn = true; en.target.classList.add('in'); this._io.unobserve(en.target); }
+      if (en.isIntersecting) { (en.target._rvFor ? en.target._rvFor.concat(en.target._rvSelf ? [en.target] : []) : [en.target]).forEach((n) => { n._rvIn = true; n.classList.add('in'); }); this._io.unobserve(en.target); }
     }), { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
-    if (this._root) this._root.querySelectorAll('[data-l]').forEach((n) => this._io.observe(n));
+    if (this._root) this._root.querySelectorAll('[data-l]').forEach((n) => { const cp = getComputedStyle(n).clipPath; const t = cp && cp !== 'none' && n.parentElement ? n.parentElement : n; if (t !== n) { const l = t._rvFor || (t._rvFor = []); if (!l.includes(n)) l.push(n); } else t._rvSelf = true; this._io.observe(t); });
   }
   componentWillUnmount() { if (this._io) this._io.disconnect(); }
   renderVals() {
