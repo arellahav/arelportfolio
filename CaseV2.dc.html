@@ -229,7 +229,7 @@ class Component extends DCLogic {
         story: 'locus', // concept → research → insights → values → decisions → style guide, rebuilt live in Locus' own language
         gallery: [
           ['./videos/p-locus-comp1.mp4', 'Flow', true],
-          ['https://player.vimeo.com/video/1213192092?autoplay=1&loop=1&muted=1&title=0&byline=0&portrait=0&controls=0&dnt=1&background=1', 'Full flow', 'vimeo', '1 / 1'],
+          ['https://player.vimeo.com/video/1213192092?autoplay=1&loop=1&muted=1&title=0&byline=0&portrait=0&controls=0&dnt=1&background=1', 'Full flow', 'vimeo', '1 / 1', { w: 0.72 }],
         ],
         captions: false,
         next: 'rosh',
@@ -494,8 +494,9 @@ class Component extends DCLogic {
     const gallery = p.gallery.map((g, i) => {
       // 'fit': a tall image is sized to sit whole on the screen, centred
       const fit = g[4] === 'fit';
-      const gw = fit ? 'min(100%, calc((100vh - 96px) * (' + g[3] + ')))' : '100%';
-      const ml = fit ? 'calc((100% - ' + gw + ') / 2)' : '0%';
+      const sc = g[4] && g[4].w && !mobile ? g[4].w : 0; // { w: 0.72 } — a narrower, centred frame
+      const gw = fit ? 'min(100%, calc((100vh - 96px) * (' + g[3] + ')))' : (sc ? (sc * 100) + '%' : '100%');
+      const ml = fit || sc ? 'calc((100% - ' + gw + ') / 2)' : '0%';
       const kind = g[2] === 'vimeo' ? 'vimeo' : (g[2] ? 'video' : 'img');
       return {
         src: g[0], alt: g[1] || '', fTop: (g[4] && g[4].top != null ? g[4].top : 0) + '%', fH: (g[4] && g[4].h ? g[4].h : 100) + '%', imgAr: (kind === 'img' && g[3]) ? g[3] : 'auto', isVideo: kind === 'video', isImg: kind === 'img', isVimeo: kind === 'vimeo', ratio: g[3] || '16 / 9',
