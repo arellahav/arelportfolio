@@ -412,20 +412,21 @@ class Component extends DCLogic {
   _setViewport(el) {
     if (!el || this._vp === el) return;
     this._vp = el;
-    let sx = 0, sy = 0, lx = 0, lt = 0;
+    let sx = 0, sy = 0, lx = 0, ly = 0, lt = 0;
     el.addEventListener('pointerdown', (e) => {
       if (this.state.view !== 'home') return;
-      this._dragging = true; this._moved = false; sx = lx = e.clientX; sy = e.clientY; lt = performance.now(); this._vel = 0;
+      this._dragging = true; this._moved = false; sx = lx = e.clientX; sy = ly = e.clientY; lt = performance.now(); this._vel = 0;
       el.style.cursor = 'grabbing';
     });
     window.addEventListener('pointermove', (e) => {
       if (!this._dragging) return;
-      const dx = e.clientX - lx; const now = performance.now();
+      // a swipe up moves forward, like a swipe left — the same way the scroll wheel does
+      const mx = e.clientX - lx, my = e.clientY - ly; const dx = Math.abs(mx) >= Math.abs(my) ? mx : my; const now = performance.now();
       if (Math.abs(e.clientX - sx) > 6 || Math.abs(e.clientY - sy) > 6) {
         if (!this._moved) { this._moved = true; try { el.setPointerCapture(e.pointerId); } catch (err) {} }
       }
       this._target -= dx * 1.15; this._vel = -dx * 1.15 * Math.min(1, 16 / Math.max(1, now - lt));
-      lx = e.clientX; lt = now;
+      lx = e.clientX; ly = e.clientY; lt = now;
     });
     const end = () => { if (!this._dragging) return; this._dragging = false; el.style.cursor = 'grab'; setTimeout(() => { this._moved = false; }, 0); };
     window.addEventListener('pointerup', end);
