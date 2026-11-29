@@ -46,7 +46,7 @@
   .au .uf.in .box { opacity: 1; transform: translate(-50%, -50%); }
   .au .box.calm { background: radial-gradient(130% 130% at 50% 40%, rgba(185,185,236,.45), rgba(237,203,193,.3) 70%, #fff); }
   /* the two flows, side by side, each framed tight on its phone */
-  .au .flows { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 0 16px; }
+  .au .flows { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 0 16px; box-sizing: content-box; max-width: min(820px, calc((100vh - 160px) * 0.635 * 2 + 16px)); margin: 0 auto; } /* both phones fit on the screen at once */
   .au .phone { position: relative; width: 100%; aspect-ratio: 0.635; overflow: hidden; background: #FBF9F4; }
   .au .phone iframe { position: absolute; border: 0; width: 250%; left: -75%; height: 119%; top: -9.5%; pointer-events: none; }
   .au .cap { display: flex; justify-content: space-between; gap: 16px; margin-top: 14px; font-size: clamp(13px, 1vw, 16px); }
@@ -75,7 +75,7 @@
     .au .orbs { grid-template-columns: 1fr; }
     .au .spec, .au .aa { font-size: 22px; }
   }
-  @media (max-width: 760px) { .au .uf-sec { display: none; } .au .flows { gap: 8px; } .au .cap { flex-direction: column; gap: 2px; } .au .cap span:last-child { text-align: left; } }
+  @media (max-width: 760px) { .au .uf-sec { display: none; } .au .flows { gap: 8px; max-width: none; } .au .cap { flex-direction: column; gap: 2px; } .au .cap span:last-child { text-align: left; } }
   @media (prefers-reduced-motion: reduce) {
     .au .mi, .au .up, .au .ph, .au .ph img, .au .orb::before { transition-duration: .01s !important; transition-delay: 0s !important; animation: none !important; }
   }
