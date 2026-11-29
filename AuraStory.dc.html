@@ -196,6 +196,7 @@ class Component extends DCLogic {
     const down = (c, r) => 'M' + X[c] + ' ' + (Y[r] + hh + 8) + ' V' + (Y[r + 1] - hh - 8) + ah(X[c], Y[r + 1] - hh - 8);
     return {
       rootRef: (el) => { if (el) this._root = el; },
+      vRef: (el) => this._vimeo(el),
       ufBoxes: [
         box('Initial data sensing', 1, 0, .1),
         box('Balanced range detection', 0, 1, .75, false, 'Balanced'), box('Standard app experience', 0, 2, 1.25),
