@@ -37,6 +37,12 @@
   .clip > img, .clip > video { display: block; width: 100%; height: auto; transform: scale(1.12); transform-origin: 50% 0%; transition: transform 1.9s var(--ease); }
   .clip.in > img, .clip.in > video { transform: scale(1); }
   .clip.noanim, .clip.noanim > img, .clip.noanim > video { transition: none !important; }
+  /* a pair of flat pieces (front / back): they settle onto the page one after the other */
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(12px, 2.4vw, 40px); }
+  .pair img { display: block; width: 100%; height: auto; box-shadow: 0 14px 40px rgba(20, 20, 40, .12); opacity: 0; transform: translateY(48px) rotate(-1.5deg); transition: opacity .9s ease, transform 1.5s var(--ease); }
+  .pair img + img { transform: translateY(48px) rotate(1.5deg); transition-delay: .22s; }
+  .clip.in .pair img { opacity: 1; transform: none; }
+  @media (max-width: 760px) { .pair { grid-template-columns: 1fr; } }
 
   .fade { opacity: 0; transform: translateY(14px); transition: opacity 1s ease, transform 1.2s var(--ease); }
   .fade.in, .in .fade { opacity: 1; transform: none; }
@@ -165,7 +171,15 @@
         <div data-rv="" class="clip" style="background: {{ g.tileBg }};">
           <sc-if value="{{ g.isVideo }}" hint-placeholder-val="{{ false }}">
             <video ref="{{ videoRef }}" src="{{ g.src }}" muted="" loop="" playsinline="" autoplay="" preload="metadata"></video>
-            <button type="button" class="flow-btn lbl snd" onClick="{{ toggleSound }}" aria-pressed="false" aria-label="Turn sound on" style="position: absolute; left: 16px; bottom: 16px; z-index: 2;"><span class="snd-t">Sound on</span></button>
+            <sc-if value="{{ g.hasSnd }}" hint-placeholder-val="{{ true }}">
+              <button type="button" class="flow-btn lbl snd" onClick="{{ toggleSound }}" aria-pressed="false" aria-label="Turn sound on" style="position: absolute; left: 16px; bottom: 16px; z-index: 2;"><span class="snd-t">Sound on</span></button>
+            </sc-if>
+          </sc-if>
+          <sc-if value="{{ g.isPair }}" hint-placeholder-val="{{ false }}">
+            <div class="pair">
+              <img src="{{ g.src }}" alt="{{ g.alt }}" loading="lazy" decoding="async">
+              <img src="{{ g.src2 }}" alt="{{ g.alt2 }}" loading="lazy" decoding="async">
+            </div>
           </sc-if>
           <sc-if value="{{ g.isImg }}" hint-placeholder-val="{{ true }}">
             <img src="{{ g.src }}" alt="{{ g.alt }}" loading="lazy" decoding="async" style="aspect-ratio: {{ g.imgAr }};">
@@ -230,6 +244,8 @@ class Component extends DCLogic {
         gallery: [
           ['./videos/p-locus-comp1.mp4', 'Flow', true],
           ['https://player.vimeo.com/video/1213192092?autoplay=1&loop=1&muted=1&title=0&byline=0&portrait=0&controls=0&dnt=1&background=1', 'Full flow', 'vimeo', '1 / 1', { w: 0.72 }],
+          ['./videos/p-locus-program.mp4', 'Event programme, unfolded', true, '16 / 9', { silent: true, mt: 160 }],
+          ['./assets/locus/program-front.webp', 'Desert Field Immersion programme, front', 'pair', '1 / 1', { src2: './assets/locus/program-back.webp', alt2: 'Programme, back: four days of the event', mt: 64 }],
         ],
         captions: false,
         next: 'rosh',
@@ -497,10 +513,11 @@ class Component extends DCLogic {
       const sc = g[4] && g[4].w && !mobile ? g[4].w : 0; // { w: 0.72 } — a narrower, centred frame
       const gw = fit ? 'min(100%, calc((100vh - 96px) * (' + g[3] + ')))' : (sc ? (sc * 100) + '%' : '100%');
       const ml = fit || sc ? 'calc((100% - ' + gw + ') / 2)' : '0%';
-      const kind = g[2] === 'vimeo' ? 'vimeo' : (g[2] ? 'video' : 'img');
+      const kind = g[2] === 'vimeo' ? 'vimeo' : g[2] === 'pair' ? 'pair' : (g[2] ? 'video' : 'img');
+      const o = g[4] && typeof g[4] === 'object' ? g[4] : {};
       return {
-        src: g[0], alt: g[1] || '', fTop: (g[4] && g[4].top != null ? g[4].top : 0) + '%', fH: (g[4] && g[4].h ? g[4].h : 100) + '%', imgAr: (kind === 'img' && g[3]) ? g[3] : 'auto', isVideo: kind === 'video', isImg: kind === 'img', isVimeo: kind === 'vimeo', ratio: g[3] || '16 / 9',
-        mt: kind === 'vimeo' ? (mobile ? 32 : 64) : (mobile ? 96 : 220), showCap: p.captions !== false, tileBg: kind === 'vimeo' ? '#FFFFFF' : 'transparent', n: String(i + 1).padStart(2, '0') + '.', w: gw, ml,
+        src: g[0], alt: g[1] || '', fTop: (g[4] && g[4].top != null ? g[4].top : 0) + '%', fH: (g[4] && g[4].h ? g[4].h : 100) + '%', imgAr: (kind === 'img' && g[3]) ? g[3] : 'auto', isVideo: kind === 'video', isImg: kind === 'img', isVimeo: kind === 'vimeo', isPair: kind === 'pair', src2: o.src2 || '', alt2: o.alt2 || '', hasSnd: kind === 'video' && !o.silent, ratio: g[3] || '16 / 9',
+        mt: o.mt != null ? (mobile ? Math.round(o.mt / 2) : o.mt) : kind === 'vimeo' ? (mobile ? 32 : 64) : (mobile ? 96 : 220), showCap: p.captions !== false, tileBg: kind === 'vimeo' ? '#FFFFFF' : 'transparent', n: String(i + 1).padStart(2, '0') + '.', w: gw, ml,
       };
     });
     const blocks = p.blocks.map((b, i) => ({
