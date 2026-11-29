@@ -63,7 +63,7 @@
   .rv.in.fade, .rv.in .fade { opacity: 1; transform: none; }
   .ul { background-image: linear-gradient(currentColor, currentColor); background-size: 0% 1px; background-position: 0 100%; background-repeat: no-repeat; transition: background-size .5s var(--ease); }
   .ul:hover, .ul:focus-visible { background-size: 100% 1px; }
-  .clock { position: relative; width: 44px; height: 44px; border-radius: 50%; touch-action: none; transition: transform .5s var(--ease); }
+  .clock { position: relative; width: 44px; height: 44px; min-width: 44px; flex: none; aspect-ratio: 1; border-radius: 50%; touch-action: none; transition: transform .5s var(--ease); }
   .clock:hover { transform: scale(1.12); }
   .scroller { scrollbar-width: none; }
   .scroller::-webkit-scrollbar { display: none; }
