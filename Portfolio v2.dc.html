@@ -74,7 +74,7 @@
 </style>
 </helmet>
 
-<div class="v2 {{ menuClass }} {{ leavingClass }} {{ returningClass }}" style="position: fixed; inset: 0; overflow: hidden; color: var(--fg); --bg: {{ bg }}; --fg: {{ fg }}; --tile: {{ tile }}; --stage: {{ stage }}; --sel: {{ sel }}; background: var(--bg); transition: background-color .25s linear, color .7s cubic-bezier(.45,0,.55,1); font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;">
+<div class="v2 {{ menuClass }} {{ leavingClass }} {{ returningClass }}" style="position: fixed; inset: 0; overflow: hidden; touch-action: {{ rootTouch }}; color: var(--fg); --bg: {{ bg }}; --fg: {{ fg }}; --tile: {{ tile }}; --stage: {{ stage }}; --sel: {{ sel }}; background: var(--bg); transition: background-color .25s linear, color .7s cubic-bezier(.45,0,.55,1); font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;">
 
   <!-- ============ PANEL 1 · WORK (home) ============ -->
   <section aria-label="Work" aria-hidden="{{ hide0 }}" class="panel" style="width: {{ w }}px; height: {{ h }}px; z-index: {{ z0 }}; {{ p0 }}">
@@ -413,8 +413,10 @@ class Component extends DCLogic {
     if (!el || this._vp === el) return;
     this._vp = el;
     let sx = 0, sy = 0, lx = 0, ly = 0, lt = 0;
-    el.addEventListener('pointerdown', (e) => {
-      if (this.state.view !== 'home') return;
+    // on the home page a drag anywhere moves the works, not only on the cards themselves
+    window.addEventListener('pointerdown', (e) => {
+      if (this.state.view !== 'home' || this.state.caseSlug || this.state.expand) return;
+      if (!el.contains(e.target) && e.target.closest && e.target.closest('header, button, a, input, [role="slider"]')) return;
       this._dragging = true; this._moved = false; sx = lx = e.clientX; sy = ly = e.clientY; lt = performance.now(); this._vel = 0;
       el.style.cursor = 'grabbing';
     });
@@ -698,6 +700,7 @@ class Component extends DCLogic {
       w, h, cardW, cardH, cards,
       bg: th.bg, fg: th.fg, tile: th.tile, stage: th.stage, mediaB: th.mediaB, sel: th.sel, imgOv: th.imgOv,
       menuClass: view === 'menu' ? 'menu-on' : '',
+      rootTouch: view === 'home' && !this.state.caseSlug && !this.state.expand ? 'none' : 'auto',
       menuOpen: view === 'menu' ? 'true' : 'false',
       menuLabel: view === 'menu' ? 'Close' : 'Menu',
       p0: panelStyle(0), p1: panelStyle(1), p2: panelStyle(2),
