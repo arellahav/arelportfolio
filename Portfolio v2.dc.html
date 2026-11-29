@@ -592,7 +592,11 @@ class Component extends DCLogic {
     const r = el.getBoundingClientRect();
     const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
     let deg = Math.atan2(dx, -dy) * 180 / Math.PI; if (deg < 0) deg += 360;
-    return deg / 15;
+    // a regular clock face: 12 at the top, 15 on the right, 18 at the bottom, 21 on the left.
+    // The face shows 12 hours, so take whichever of the two matching hours is closer to the time shown now.
+    const h12 = deg / 30, cur = this._hour();
+    const d = (h) => { const x = Math.abs(h - cur) % 24; return Math.min(x, 24 - x); };
+    return d(h12) <= d(h12 + 12) ? h12 : h12 + 12;
   }
   _tweenTo(target) {
     const from = this._hour();
@@ -721,7 +725,7 @@ class Component extends DCLogic {
       talkLetters: "let's talk".split('').map((t, i) => ({ t, d: (0.1 + i * 0.045).toFixed(3) + 's' })),
       timeHH: String(hh).padStart(2, '0'), timeMM: String(mm).padStart(2, '0'),
       hourNow: Math.round(hr * 10) / 10,
-      dialDeg: (hr * 15).toFixed(2),
+      dialDeg: ((hr % 12) * 30).toFixed(2),
       traveling: this.state.override != null,
       notTraveling: this.state.override == null,
       expanding: !!exp,
