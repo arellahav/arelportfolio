@@ -52,6 +52,10 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
+  // a re-render rewrites class attributes: put back the reveals that already happened
+  componentDidUpdate() {
+    if (this._root) this._root.querySelectorAll('[data-r]:not(.in)').forEach((n) => { if (n._rvIn) n.classList.add('in'); });
+  }
   componentDidMount() {
     let inCase = false; for (let n = this._root; n; n = n.parentNode || n.host) { if (n.classList && n.classList.contains('cs')) { inCase = true; break; } }
     if (window.self !== window.top && document.querySelector('.cs')) inCase = true;
@@ -61,7 +65,7 @@ class Component extends DCLogic {
       document.body.appendChild(a); this._homeLink = a;
     }
     this._io = new IntersectionObserver((es) => es.forEach((en) => {
-      if (en.isIntersecting) { en.target.classList.add('in'); this._io.unobserve(en.target); }
+      if (en.isIntersecting) { en.target._rvIn = true; en.target.classList.add('in'); this._io.unobserve(en.target); }
     }), { threshold: 0.25 });
     if (this._root) this._root.querySelectorAll('[data-r]').forEach((n) => this._io.observe(n));
   }

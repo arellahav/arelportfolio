@@ -342,7 +342,7 @@ class Component extends DCLogic {
       // lines/blocks that enter together still cascade, one after another
       es.filter((en) => en.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top).forEach((en, k) => {
         if (en.target.classList.contains('ln')) { const inner = en.target.firstChild; if (inner) inner.style.transitionDelay = (k * 0.08).toFixed(2) + 's'; }
-        en.target.classList.add('in'); this._io.unobserve(en.target);
+        en.target._rvIn = true; en.target.classList.add('in'); this._io.unobserve(en.target);
       });
     }, { threshold: 0.2, rootMargin: '0px 0px -12% 0px' });
     this._scrolled = false;
@@ -360,6 +360,9 @@ class Component extends DCLogic {
     fontsReady.then(() => this._split());
   }
   componentDidUpdate(prev) {
+    // a re-render rewrites class attributes: put back the reveals that already happened
+    document.querySelectorAll('.cs [data-rv]:not(.in)').forEach((n) => { if (n._rvIn) n.classList.add('in'); });
+    this._observeAll();
     if (prev.project !== this.props.project) { setTimeout(() => { this._split(); this._observeAll(); }, 0); }
   }
   componentWillUnmount() {
